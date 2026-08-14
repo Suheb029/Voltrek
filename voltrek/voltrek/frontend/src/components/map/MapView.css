@@ -1,0 +1,157 @@
+/* Custom Cluster Marker Styles */
+.custom-cluster-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-cluster-icon,
+.custom-station-marker {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.9);
+  transition: transform 0.2s ease;
+  position: relative;
+}
+
+.custom-cluster-icon::before,
+.custom-station-marker::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0.2;
+  z-index: -1;
+}
+
+.custom-cluster-icon:hover,
+.custom-station-marker:hover {
+  transform: scale(1.05);
+}
+
+.custom-cluster-icon span,
+.custom-station-marker span {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(19, 1, 1, 0.2);
+}
+
+/* Individual station markers - smaller */
+.custom-station-marker {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.custom-station-marker::before {
+  inset: -5px;
+}
+
+/* Balanced cluster styling */
+.balanced-cluster-container {
+  background: transparent !important;
+  border: none !important;
+}
+
+.balanced-cluster-marker {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.balanced-cluster-marker:hover {
+  transform: scale(1.08);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.35) !important;
+}
+
+/* Individual station markers matching the color scheme */
+.ev-station-marker {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 12px;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: transform 0.2s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.ev-station-marker:hover {
+  transform: scale(1.1);
+}
+
+/* Green for small numbers (1-10) */
+.ev-station-green {
+  background: #4CAF50;
+  color: white;
+}
+
+/* Yellow for medium numbers (11-50) */
+.ev-station-yellow {
+  background: #FFC107;
+  color: #333;
+}
+
+/* Orange for large numbers (51-150) */
+.ev-station-orange {
+  background: #FF9800;
+  color: white;
+}
+
+/* Deep orange for very large numbers (150+) */
+.ev-station-deep-orange {
+  background: #FF5722;
+  color: white;
+}
+
+/* Small station markers */
+.small-station-container {
+  background: transparent !important;
+  border: none !important;
+}
+
+.small-station-marker {
+  transition: transform 0.15s ease;
+  cursor: pointer;
+}
+
+.small-station-marker:hover {
+  transform: scale(1.15);
+}
+
+/* Enhanced individual station markers */
+.custom-station-marker {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.custom-station-marker:hover {
+  transform: scale(1.15);
+  box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+}
+
+/* Responsive cluster sizes */
+@media (max-width: 768px) {
+  .strategic-cluster-icon {
+    transform: scale(0.9);
+  }
+  
+  .custom-station-marker {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+}

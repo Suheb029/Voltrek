@@ -1,0 +1,190 @@
+// server.js
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const { testConnection } = require('./config/database');
+const Station = require('./models/Station');
+const User = require('./models/User');
+const Connector = require('./models/Connector');
+const SavedRoute = require('./models/SavedRoute');
+const logger = require('./utils/logger');
+const { apiLogger, errorLogger } = require('./middleware/logging');
+
+// Import routes
+const stationRoutes = require('./routes/stations');
+const { router: authRoutes } = require('./routes/auth');
+const routeRoutes = require('./routes/routes');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Logging middleware (before other middleware)
+app.use(apiLogger);
+
+// CORS middleware
+app.use(cors({
+  origin: [
+    'http://localhost:3000',
+    'http://localhost:5173', 
+    'http://localhost:5174',
+    process.env.FRONTEND_URL
+  ].filter(Boolean),
+  credentials: true
+}));
+
+// Body parsing middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// Routes
+app.use('/api/stations', stationRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/routes', routeRoutes);
+
+// Health check endpoint
+app.get('/api/health', async (req, res) => {
+  const startTime = Date.now();
+  
+  try {
+    logger.info('Health check requested', { ip: req.ip });
+    
+    const dbConnected = await testConnection();
+    const responseTime = Date.now() - startTime;
+    
+    logger.performance('Health check', responseTime);
+    
+    res.json({
+      status: 'OK',
+      timestamp: new Date().toISOString(),
+      database: dbConnected ? 'Connected' : 'Disconnected',
+      version: '1.0.0',
+      uptime: process.uptime(),
+      responseTime: `${responseTime}ms`
+    });
+  } catch (error) {
+    const responseTime = Date.now() - startTime;
+    logger.error('Health check failed', { error, responseTime });
+    
+    res.status(500).json({
+      status: 'ERROR',
+      timestamp: new Date().toISOString(),
+      database: 'Disconnected',
+      error: error.message,
+      responseTime: `${responseTime}ms`
+    });
+  }
+});
+
+// Error handling middleware (after routes)
+app.use(errorLogger);
+
+app.use((err, req, res, next) => {
+  logger.error('Unhandled application error', {
+    error: err,
+    path: req.path,
+    method: req.method,
+    body: req.body,
+    params: req.params,
+    query: req.query
+  });
+  
+  res.status(500).json({
+    error: 'Internal server error',
+    message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// 404 handler
+app.use('*', (req, res) => {
+  logger.warn('Route not found', { 
+    path: req.originalUrl,
+    method: req.method,
+    ip: req.ip
+  });
+  
+  res.status(404).json({
+    error: 'Route not found',
+    path: req.originalUrl,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Initialize database and start server
+async function startServer() {
+  try {
+    logger.info('Starting Voltrek API Server', { 
+      port: PORT,
+      nodeEnv: process.env.NODE_ENV || 'development'
+    });
+    
+    // Test database connection
+    const dbConnected = await testConnection();
+    if (!dbConnected) {
+      logger.error('Failed to connect to database');
+      process.exit(1);
+    }
+
+    // Create tables
+    await Station.createTable();
+    await User.createTable();
+    await Connector.createTable();
+    await SavedRoute.createTable();
+
+    // Start server
+    app.listen(PORT, () => {
+      logger.info('Server started successfully', {
+        port: PORT,
+        apiUrl: `http://localhost:${PORT}/api`,
+        healthCheck: `http://localhost:${PORT}/api/health`
+      });
+      
+      console.log('🚀 Starting Voltrek API Server...');
+      console.log('✅ Database connected successfully');
+      console.log('✅ Stations table created/verified');
+      console.log('✅ Users table created/verified');
+      console.log('✅ Connectors table created/verified');
+      console.log(`✅ Server running on port ${PORT}`);
+      console.log(`📍 API Base URL: http://localhost:${PORT}/api`);
+      console.log(`🏥 Health Check: http://localhost:${PORT}/api/health`);
+      console.log('📝 Logging system active - check logs/ directory for detailed logs');
+    });
+
+  } catch (error) {
+    logger.error('Failed to start server', { error });
+    console.error('❌ Failed to start server:', error);
+    process.exit(1);
+  }
+}
+
+// Handle graceful shutdown
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received, shutting down gracefully');
+  console.log('🛑 SIGTERM received, shutting down gracefully...');
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  logger.info('SIGINT received, shutting down gracefully');
+  console.log('🛑 SIGINT received, shutting down gracefully...');
+  process.exit(0);
+});
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught Exception', { error });
+  console.error('❌ Uncaught Exception:', error);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  logger.error('Unhandled Rejection', { reason, promise });
+  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+  process.exit(1);
+});
+
+// Start the server
+startServer();
+
+module.exports = app;

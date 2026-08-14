@@ -1,0 +1,147 @@
+/* src/components/AmenitiesDisplay.css */
+
+.amenities-display {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.amenities-display::-webkit-scrollbar {
+  width: 6px;
+}
+
+.amenities-display::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.amenities-display::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.amenities-display::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.category-header {
+  transition: all 0.2s ease-in-out;
+}
+
+.category-header:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.amenity-item {
+  transition: background-color 0.15s ease;
+}
+
+.amenity-item:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.loading-skeleton {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.category-icon {
+  font-size: 1.2rem;
+  margin-right: 8px;
+}
+
+.distance-chip {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.amenity-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.refresh-button {
+  transition: transform 0.2s ease;
+}
+
+.refresh-button:hover {
+  transform: rotate(90deg);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .amenities-display {
+    max-height: 400px;
+  }
+  
+  .category-header {
+    padding: 12px;
+  }
+  
+  .amenity-item {
+    padding: 8px 12px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .amenities-display::-webkit-scrollbar-track {
+    background: #2d2d2d;
+  }
+  
+  .amenities-display::-webkit-scrollbar-thumb {
+    background: #555;
+  }
+  
+  .amenities-display::-webkit-scrollbar-thumb:hover {
+    background: #777;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .category-header {
+    border: 2px solid;
+  }
+  
+  .amenity-item {
+    border-bottom: 1px solid;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .category-header,
+  .amenity-item,
+  .refresh-button {
+    transition: none;
+  }
+  
+  .loading-skeleton {
+    animation: none;
+  }
+  
+  .category-header:hover {
+    transform: none;
+  }
+  
+  .refresh-button:hover {
+    transform: none;
+  }
+}

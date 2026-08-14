@@ -1,0 +1,397 @@
+.api-tester {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.tester-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #3b82f6;
+}
+
+.tester-header h2 {
+  margin: 0 0 10px 0;
+  color: #1f2937;
+  font-size: 24px;
+}
+
+.tester-header p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+/* API Key Section */
+.api-key-section {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-left: 4px solid #3b82f6;
+}
+
+.api-key-section h3 {
+  margin: 0 0 15px 0;
+  color: #1f2937;
+  font-size: 18px;
+}
+
+.key-input-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.key-input-group label {
+  font-weight: 500;
+  color: #374151;
+  min-width: 200px;
+}
+
+.key-input {
+  flex: 1;
+  min-width: 300px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.test-key-btn {
+  padding: 8px 16px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.test-key-btn:hover {
+  background: #2563eb;
+}
+
+.test-key-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Test Parameters */
+.test-params {
+  background: #f0f9ff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-left: 4px solid #0ea5e9;
+}
+
+.test-params h3 {
+  margin: 0 0 15px 0;
+  color: #1f2937;
+  font-size: 18px;
+}
+
+.params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.param-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.param-item span:first-child {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.param-item span:last-child {
+  color: #1f2937;
+  font-weight: 600;
+}
+
+/* Test Controls */
+.test-controls {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.run-tests-btn {
+  padding: 12px 24px;
+  background: #10b981;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.run-tests-btn:hover {
+  background: #059669;
+  transform: translateY(-1px);
+}
+
+.run-tests-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Test Results */
+.test-results h3 {
+  margin: 0 0 20px 0;
+  color: #1f2937;
+  font-size: 20px;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.test-result-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.test-result-card:hover {
+  transform: translateY(-1px);
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.result-header h4 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 16px;
+}
+
+.result-meta {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+}
+
+.timing {
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.count {
+  color: #059669;
+  background: #ecfdf5;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* Success Details */
+.success-details {
+  padding: 15px 20px;
+}
+
+.success-message {
+  margin: 0 0 15px 0;
+  color: #059669;
+  font-weight: 500;
+}
+
+.data-preview {
+  margin-top: 10px;
+}
+
+.data-preview summary {
+  cursor: pointer;
+  color: #3b82f6;
+  font-weight: 500;
+  padding: 5px 0;
+}
+
+.data-preview summary:hover {
+  color: #2563eb;
+}
+
+.data-content {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 15px;
+  margin-top: 10px;
+  font-size: 12px;
+  overflow-x: auto;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Error Details */
+.error-details {
+  padding: 15px 20px;
+}
+
+.error-message {
+  margin: 0 0 10px 0;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.error-text {
+  margin: 0 0 15px 0;
+  color: #374151;
+  background: #fef2f2;
+  padding: 10px;
+  border-radius: 6px;
+  border-left: 3px solid #ef4444;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.troubleshooting {
+  background: #fffbeb;
+  border-radius: 6px;
+  padding: 15px;
+  border-left: 3px solid #f59e0b;
+}
+
+.troubleshooting h5 {
+  margin: 0 0 10px 0;
+  color: #92400e;
+  font-size: 14px;
+}
+
+.troubleshooting ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #78350f;
+}
+
+.troubleshooting li {
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+/* Testing Details */
+.testing-details {
+  padding: 15px 20px;
+}
+
+.testing-details p {
+  margin: 0;
+  color: #d97706;
+  font-weight: 500;
+}
+
+/* API Documentation */
+.api-docs {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 2px solid #e5e7eb;
+}
+
+.api-docs h3 {
+  margin: 0 0 20px 0;
+  color: #1f2937;
+  font-size: 20px;
+}
+
+.api-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.api-info-card {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 20px;
+  border-left: 4px solid #6366f1;
+}
+
+.api-info-card h4 {
+  margin: 0 0 15px 0;
+  color: #1f2937;
+  font-size: 16px;
+}
+
+.api-details p {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #374151;
+}
+
+.api-details strong {
+  color: #1f2937;
+}
+
+.api-details a {
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.api-details a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .key-input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .key-input-group label {
+    min-width: auto;
+  }
+  
+  .key-input {
+    min-width: auto;
+  }
+  
+  .result-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .result-meta {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+  
+  .params-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .api-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
