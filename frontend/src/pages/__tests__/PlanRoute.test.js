@@ -11,16 +11,16 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PlanRoute from '../PlanRoute';
-import * as evDataService from '../../services/evDataService';
-import * as chargingStandards from '../../services/chargingStandards';
+import PlanRoute from '../route/PlanRoute';
+import * as evDataService from '../../services/api/evDataService';
+import * as chargingStandards from '../../services/data/chargingStandards';
 
 // Mock the services
-jest.mock('../../services/evDataService');
-jest.mock('../../services/chargingStandards');
+jest.mock('../../services/api/evDataService');
+jest.mock('../../services/data/chargingStandards');
 
 // Mock the StationDetailsModal component
-jest.mock('../../components/StationDetailsModal', () => {
+jest.mock('../../components/station/StationDetailsModal', () => {
   return function MockStationDetailsModal({ station, open, onClose }) {
     if (!open) return null;
     

@@ -12,12 +12,12 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import fc from 'fast-check';
-import AmenitiesDisplay from '../AmenitiesDisplay';
-import * as amenitiesService from '../../services/amenitiesService';
+import AmenitiesDisplay from '../amenities/AmenitiesDisplay';
+import * as amenitiesService from '../../services/features/amenitiesService';
 import { AMENITY_CATEGORIES } from '../../types/amenities';
 
 // Mock the amenities service
-jest.mock('../../services/amenitiesService');
+jest.mock('../../services/features/amenitiesService');
 
 describe('AmenitiesDisplay - Property Tests', () => {
   

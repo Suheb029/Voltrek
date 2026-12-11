@@ -11,11 +11,11 @@
 
 import { render, screen, waitFor, cleanup } from '@testing-library/react';
 import fc from 'fast-check';
-import RealTimeStatusDisplay from '../RealTimeStatusDisplay';
-import * as realTimeStatusService from '../../services/realTimeStatusService';
+import RealTimeStatusDisplay from '../status/RealTimeStatusDisplay';
+import * as realTimeStatusService from '../../services/features/realTimeStatusService';
 
 // Mock the real-time status service
-jest.mock('../../services/realTimeStatusService');
+jest.mock('../../services/features/realTimeStatusService');
 
 describe('RealTimeStatusDisplay - Property Tests', () => {
   

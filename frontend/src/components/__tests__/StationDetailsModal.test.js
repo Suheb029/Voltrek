@@ -16,16 +16,16 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import fc from 'fast-check';
-import StationDetailsModal from '../StationDetailsModal';
-import * as navigationService from '../../services/navigationService';
-import * as realTimeStatusService from '../../services/realTimeStatusService';
-import * as amenitiesService from '../../services/amenitiesService';
+import StationDetailsModal from '../station/StationDetailsModal';
+import * as navigationService from '../../services/features/navigationService';
+import * as realTimeStatusService from '../../services/features/realTimeStatusService';
+import * as amenitiesService from '../../services/features/amenitiesService';
 
 // Mock all services
-jest.mock('../../services/navigationService');
-jest.mock('../../services/realTimeStatusService');
-jest.mock('../../services/amenitiesService');
-jest.mock('../AmenitiesDisplay', () => {
+jest.mock('../../services/features/navigationService');
+jest.mock('../../services/features/realTimeStatusService');
+jest.mock('../../services/features/amenitiesService');
+jest.mock('../amenities/AmenitiesDisplay', () => {
   return function MockAmenitiesDisplay({ stationLocation, onError }) {
     return (
       <div data-testid="amenities-display">
@@ -34,7 +34,7 @@ jest.mock('../AmenitiesDisplay', () => {
     );
   };
 });
-jest.mock('../RealTimeStatusDisplay', () => {
+jest.mock('../status/RealTimeStatusDisplay', () => {
   return function MockRealTimeStatusDisplay({ stationId, onStatusUpdate }) {
     const { useEffect } = require('react');
     
