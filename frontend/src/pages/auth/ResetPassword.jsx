@@ -30,6 +30,7 @@ const ResetPassword = () => {
 
   useEffect(() => {
     if (!token) {
+      setTokenValid(false);
       setError('Invalid reset link. Please request a new password reset.');
       return;
     }

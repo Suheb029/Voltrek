@@ -8,6 +8,13 @@ const logger = require('../utils/logger');
 const { securityLogger } = require('../middleware/logging');
 const emailService = require('../services/emailService');
 
+function getJwtSecret() {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable is required');
+  }
+  return process.env.JWT_SECRET;
+}
+
 // Register new user
 router.post('/register', async (req, res) => {
   const startTime = Date.now();
@@ -68,8 +75,8 @@ router.post('/register', async (req, res) => {
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId, email },
-      process.env.JWT_SECRET || 'your-secret-key',
+      { userId, email, role: 'user' },
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -173,10 +180,17 @@ router.post('/login', async (req, res) => {
       });
     }
 
+    // Check if account is suspended
+    if (user.status === 'suspended') {
+      return res.status(403).json({
+        error: 'Account suspended. Please contact support.'
+      });
+    }
+
     // Generate JWT token
     const token = jwt.sign(
-      { userId: user.id, email: user.email },
-      process.env.JWT_SECRET || 'your-secret-key',
+      { userId: user.id, email: user.email, role: user.role || 'user' },
+      getJwtSecret(),
       { expiresIn: '7d' }
     );
 
@@ -620,7 +634,7 @@ function authenticateToken(req, res, next) {
     });
   }
 
-  jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
+  jwt.verify(token, getJwtSecret(), (err, user) => {
     if (err) {
       logger.security('Invalid or expired token', { 
         error: err.message,

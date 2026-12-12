@@ -1,6 +1,15 @@
 // src/services/openChargeMap.js
 
-const API_KEY = "dc6965aa-0952-401f-9d7b-5a473975fd03";
+const API_KEY = import.meta.env.VITE_OPENCHARGEMAP_API_KEY;
+
+function getApiKey() {
+  if (!API_KEY) {
+    throw new Error(
+      'OpenChargeMap API key is missing. Set VITE_OPENCHARGEMAP_API_KEY in frontend/.env.'
+    );
+  }
+  return API_KEY;
+}
 
 /**
  * Fetch charging stations from Open Charge Map API
@@ -21,6 +30,7 @@ export async function fetchChargingStations(params = {}) {
     countrycode = "IN"
   } = params;
 
+  const apiKey = getApiKey();
   const url = `
     https://api.openchargemap.io/v3/poi/?output=json
     &countrycode=${countrycode}

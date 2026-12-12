@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
   FlightTakeoff, 
   LocationOn, 
@@ -21,6 +21,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -47,8 +48,12 @@ const Login = () => {
         
         logger.navigation(window.location.pathname, '/map', 'login_redirect');
         
-        // Success - redirect to map
-        navigate('/map');
+        const redirectTo = location.state?.from?.pathname
+          ? `${location.state.from.pathname}${location.state.from.search || ''}`
+          : '/map';
+
+        // Success - redirect to requested destination or map
+        navigate(redirectTo, { replace: true });
       } else {
         logger.warn('Login failed - unsuccessful response', { email });
         setError('Login failed. Please try again.');

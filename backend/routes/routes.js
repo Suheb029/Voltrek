@@ -23,6 +23,7 @@ router.post('/save', authenticateToken, async (req, res) => {
       stops,
       totalDistance,
       totalTime,
+      vehicleModel,
       vehicleRange,
       currentCharge,
       route
@@ -37,6 +38,7 @@ router.post('/save', authenticateToken, async (req, res) => {
       stops,
       totalDistance,
       totalTime,
+      vehicleModel,
       vehicleRange,
       currentCharge,
       route

@@ -1,6 +1,8 @@
 // server.js
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const { testConnection } = require('./config/database');
@@ -8,16 +10,34 @@ const Station = require('./models/Station');
 const User = require('./models/User');
 const Connector = require('./models/Connector');
 const SavedRoute = require('./models/SavedRoute');
+const StationReport = require('./models/StationReport');
+const StationReview = require('./models/StationReview');
+const AdminAuditLog = require('./models/AdminAuditLog');
 const logger = require('./utils/logger');
 const { apiLogger, errorLogger } = require('./middleware/logging');
+const { uploadDir } = require('./middleware/upload');
 
 // Import routes
 const stationRoutes = require('./routes/stations');
 const { router: authRoutes } = require('./routes/auth');
 const routeRoutes = require('./routes/routes');
+const communityRoutes = require('./routes/community');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Security headers
+app.use(helmet());
+
+// Rate limiting for auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' }
+});
 
 // Logging middleware (before other middleware)
 app.use(apiLogger);
@@ -37,10 +57,15 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Static uploads
+app.use('/uploads', express.static(uploadDir));
+
 // Routes
 app.use('/api/stations', stationRoutes);
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/routes', routeRoutes);
+app.use('/api/community', communityRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check endpoint
 app.get('/api/health', async (req, res) => {
@@ -80,11 +105,17 @@ app.get('/api/health', async (req, res) => {
 app.use(errorLogger);
 
 app.use((err, req, res, next) => {
+  const sanitizedBody = req.body && typeof req.body === 'object' ? { ...req.body } : req.body;
+  if (sanitizedBody && typeof sanitizedBody === 'object') {
+    for (const key of ['password', 'newPassword', 'token', 'resetToken']) {
+      if (key in sanitizedBody) sanitizedBody[key] = '[REDACTED]';
+    }
+  }
   logger.error('Unhandled application error', {
     error: err,
     path: req.path,
     method: req.method,
-    body: req.body,
+    body: sanitizedBody,
     params: req.params,
     query: req.query
   });
@@ -133,7 +164,7 @@ async function startServer() {
     await SavedRoute.createTable();
 
     // Start server
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       logger.info('Server started successfully', {
         port: PORT,
         apiUrl: `http://localhost:${PORT}/api`,

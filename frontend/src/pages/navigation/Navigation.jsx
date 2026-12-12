@@ -323,6 +323,33 @@ export default function Navigation() {
 
   // States
   const [routePlan, setRoutePlan] = useState(defaultRoutePlan);
+
+  // Fetch real OSRM road geometry whenever origin/destination are present and coordinates are interpolated/sparse
+  useEffect(() => {
+    const origin = routePlan?.origin;
+    const dest = routePlan?.destination;
+    if (!origin?.lat || !origin?.lng || !dest?.lat || !dest?.lng) return;
+    if ((routePlan?.route?.coordinates?.length || 0) > 200) return;
+
+    let active = true;
+    fetch(
+      `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || data?.code !== 'Ok' || !data?.routes?.[0]?.geometry?.coordinates) return;
+        const roadCoords = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+        setRoutePlan((prev) => ({
+          ...prev,
+          route: { ...(prev.route || {}), coordinates: roadCoords }
+        }));
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [routePlan?.origin?.lat, routePlan?.origin?.lng, routePlan?.destination?.lat, routePlan?.destination?.lng]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isCharging, setIsCharging] = useState(false);

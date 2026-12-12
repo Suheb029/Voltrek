@@ -23,6 +23,17 @@ class Station {
         total_connectors INT DEFAULT 0,
         available_connectors INT DEFAULT 0,
         amenities JSON,
+        state VARCHAR(100),
+        city VARCHAR(100),
+        district VARCHAR(100),
+        vehicle_compatibility JSON,
+        opening_hours VARCHAR(255),
+        pricing VARCHAR(255),
+        source VARCHAR(50) DEFAULT 'manual',
+        source_station_id VARCHAR(120),
+        last_verified_at DATETIME NULL,
+        data_confidence ENUM('high', 'medium', 'low') DEFAULT 'medium',
+        live_status_source VARCHAR(50) DEFAULT 'unknown',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_location (latitude, longitude),
@@ -33,6 +44,31 @@ class Station {
     
     try {
       await executeQuery(query);
+      const alterColumns = [
+        'ADD COLUMN state VARCHAR(100)',
+        'ADD COLUMN city VARCHAR(100)',
+        'ADD COLUMN district VARCHAR(100)',
+        'ADD COLUMN vehicle_compatibility JSON',
+        'ADD COLUMN opening_hours VARCHAR(255)',
+        'ADD COLUMN pricing VARCHAR(255)',
+        "ADD COLUMN source VARCHAR(50) DEFAULT 'manual'",
+        'ADD COLUMN source_station_id VARCHAR(120)',
+        'ADD COLUMN last_verified_at DATETIME NULL',
+        "ADD COLUMN data_confidence ENUM('high', 'medium', 'low') DEFAULT 'medium'",
+        "ADD COLUMN live_status_source VARCHAR(50) DEFAULT 'unknown'"
+      ];
+      for (const colDef of alterColumns) {
+        try {
+          await executeQuery(`ALTER TABLE stations ${colDef}`);
+        } catch (err) {
+          if (err.code !== 'ER_DUP_FIELDNAME') throw err;
+        }
+      }
+      try {
+        await executeQuery('ALTER TABLE stations ADD UNIQUE KEY uniq_source_station (source, source_station_id)');
+      } catch (err) {
+        if (err.code !== 'ER_DUP_KEYNAME') throw err;
+      }
       console.log('✅ Stations table created/verified');
     } catch (error) {
       console.error('❌ Error creating stations table:', error);
@@ -145,31 +181,32 @@ class Station {
 
   // Search stations by name or location
   static async search(searchTerm, latitude = null, longitude = null) {
+    const likePattern = `%${searchTerm}%`;
+    const hasCoords = Boolean(latitude && longitude);
+
     let query = `
       SELECT *,
-      ${latitude && longitude ? `
+      ${hasCoords ? `
         (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * 
         cos(radians(longitude) - radians(?)) + sin(radians(?)) * 
         sin(radians(latitude)))) AS distance,
       ` : ''}
-      MATCH(name, town, state_province) AGAINST(? IN NATURAL LANGUAGE MODE) AS relevance
+      (CASE WHEN name LIKE ? THEN 2 WHEN town LIKE ? THEN 1 ELSE 0 END) AS relevance
       FROM stations
-      WHERE MATCH(name, town, state_province) AGAINST(? IN NATURAL LANGUAGE MODE)
-      OR name LIKE ?
+      WHERE name LIKE ?
       OR town LIKE ?
       OR state_province LIKE ?
     `;
 
     const params = [];
-    if (latitude && longitude) {
+    if (hasCoords) {
       params.push(latitude, longitude, latitude);
-      query += ' ORDER BY relevance DESC, distance ASC';
-    } else {
-      query += ' ORDER BY relevance DESC';
     }
-    
-    params.push(searchTerm, searchTerm, `%${searchTerm}%`, `%${searchTerm}%`, `%${searchTerm}%`);
-    query += ' LIMIT 50';
+    params.push(likePattern, likePattern, likePattern, likePattern, likePattern);
+
+    query += hasCoords
+      ? ' ORDER BY relevance DESC, distance ASC LIMIT 50'
+      : ' ORDER BY relevance DESC LIMIT 50';
 
     return await executeQuery(query, params);
   }

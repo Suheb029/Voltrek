@@ -16,6 +16,8 @@ class User {
         vehicle_model VARCHAR(100),
         vehicle_range INT,
         preferred_connector_types JSON,
+        role ENUM('user', 'operator', 'admin') DEFAULT 'user',
+        status ENUM('active', 'suspended') DEFAULT 'active',
         reset_token VARCHAR(255),
         reset_token_expires DATETIME,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -27,6 +29,17 @@ class User {
     
     try {
       await executeQuery(query);
+      const alterColumns = [
+        "ADD COLUMN role ENUM('user', 'operator', 'admin') DEFAULT 'user'",
+        "ADD COLUMN status ENUM('active', 'suspended') DEFAULT 'active'"
+      ];
+      for (const colDef of alterColumns) {
+        try {
+          await executeQuery(`ALTER TABLE users ${colDef}`);
+        } catch (err) {
+          if (err.code !== 'ER_DUP_FIELDNAME') throw err;
+        }
+      }
       console.log('✅ Users table created/verified');
     } catch (error) {
       console.error('❌ Error creating users table:', error);

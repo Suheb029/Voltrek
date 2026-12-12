@@ -5,6 +5,7 @@ import { planRoute, isValidCity } from '../../services/features/routePlanningSer
 import { searchCities } from '../../services/features/geocodingService';
 import { getRealNearbyAmenities } from '../../services/features/realAmenitiesService';
 import { saveRoute } from '../../services/features/routeService';
+import { computeSmartRouteVariants } from '../../services/features/smartRouteMetrics';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import InfoIcon from '@mui/icons-material/Info';
 import NearMeIcon from '@mui/icons-material/NearMe';
@@ -34,8 +35,12 @@ export default function PlanRoute() {
     origin: '',
     destination: '',
     vehicleRange: 300,
-    currentCharge: 80
+    currentCharge: 80,
+    batteryCapacityKwh: 50,
+    minArrivalPct: 15,
+    preferredConnector: 'CCS'
   });
+  const [selectedVariant, setSelectedVariant] = useState('fastest');
   const [routePlan, setRoutePlan] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -341,6 +346,55 @@ export default function PlanRoute() {
                   {savingRoute ? 'Saving...' : 'Save Route'}
                 </button>
                 </div>
+
+                {/* Smart EV Route Comparison Cards */}
+                {(() => {
+                  const smart = computeSmartRouteVariants(routePlan, {
+                    batteryCapacityKwh: routeData.batteryCapacityKwh,
+                    vehicleRangeKm: routeData.vehicleRange,
+                    currentChargePct: routeData.currentCharge,
+                    minArrivalPct: routeData.minArrivalPct,
+                    preferredConnector: routeData.preferredConnector
+                  });
+                  return (
+                    <div style={{ marginTop: 16, marginBottom: 16 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+                        {smart.variants.map((v) => {
+                          const active = selectedVariant === v.id;
+                          return (
+                            <div
+                              key={v.id}
+                              onClick={() => setSelectedVariant(v.id)}
+                              style={{
+                                cursor: 'pointer',
+                                padding: 14,
+                                borderRadius: 12,
+                                background: active ? '#0f172a' : '#ffffff',
+                                color: active ? '#ffffff' : '#0f172a',
+                                border: active ? '2px solid #2563eb' : '1px solid #e2e8f0',
+                                boxShadow: active ? '0 8px 20px rgba(37,99,235,0.2)' : '0 2px 6px rgba(15,23,42,0.06)'
+                              }}
+                            >
+                              <div style={{ fontSize: 13, fontWeight: 700, color: active ? '#38bdf8' : '#2563eb', marginBottom: 6 }}>
+                                {v.label}
+                              </div>
+                              <div style={{ fontSize: 18, fontWeight: 700 }}>{v.totalTripMinutes} min</div>
+                              <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4 }}>
+                                {v.totalDistanceKm} km • {v.stopsCount} stops • {v.chargingMinutes}m charge
+                              </div>
+                              <div style={{ fontSize: 12, marginTop: 4, color: active ? '#38bdf8' : '#0284c7' }}>
+                                Est. Arrival: {v.estimatedArrivalPct}% ({v.energyConsumptionKwh} kWh)
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div style={{ marginTop: 10, padding: '8px 12px', borderRadius: 8, background: '#f1f5f9', fontSize: 12, color: '#475569' }}>
+                        <strong>Assumptions:</strong> {smart.assumptions.join(' ')}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Route Summary */}
                 <div className="route-summary">

@@ -138,6 +138,43 @@ export default function MapView({
   // Use external stations if provided and not empty, otherwise use internal state
   const stations = (externalStations && externalStations.length > 0) ? externalStations : allStations;
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+
+function mapDbStationToView(row) {
+  const lat = Number(row.latitude);
+  const lng = Number(row.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const available = row.available_connectors;
+  return {
+    ID: row.id,
+    AddressInfo: {
+      Title: row.name,
+      AddressLine1: row.address_line1 || '',
+      Town: row.city || row.town || '',
+      StateOrProvince: row.state || row.state_province || '',
+      Postcode: row.postcode || '',
+      Latitude: lat,
+      Longitude: lng
+    },
+    OperatorInfo: { Title: row.operator_name || 'Unknown Operator' },
+    StatusType: {
+      Title: available === null || available === undefined ? 'Status unavailable' : available > 0 ? 'Available' : 'Occupied',
+      IsOperational: row.status !== 'offline'
+    },
+    NumberOfPoints: row.total_connectors || 0,
+    available_connectors: available,
+    ocpp: {
+      connectors: [
+        {
+          status: {
+            status: available === null || available === undefined ? 'Unknown' : available > 0 ? 'Available' : 'Occupied'
+          }
+        }
+      ]
+    }
+  };
+}
+
   useEffect(() => {
     // Always fetch initially, parent will handle filtering
     if (allStations.length > 0) return;
@@ -145,26 +182,21 @@ export default function MapView({
     let mounted = true;
     setLoading(true);
 
-    // Fetch ALL India stations with enriched data
-    getEnrichedStationData({ 
-      lat: center[0], 
-      lon: center[1], 
-      distance: 3000, // Increased distance to cover all India
-      maxresults: 5000 // Get maximum stations
-    })
-      .then((data) => {
+    fetch(`${API_BASE}/stations/india?limit=5000`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Backend stations API error: ${res.status}`);
+        return res.json();
+      })
+      .then((payload) => {
         if (!mounted) return;
-        // filter out entries without coordinates
-        const filtered = (data || []).filter(
-          (s) => s?.AddressInfo?.Latitude && s?.AddressInfo?.Longitude
-        );
-        console.log(`MapView loaded ${filtered.length} stations`);
+        const filtered = (payload?.data || []).map(mapDbStationToView).filter(Boolean);
+        console.log(`MapView loaded ${filtered.length} stations from MySQL backend`);
         setAllStations(filtered);
         setLoading(false);
         if (typeof onStationsUpdate === "function") onStationsUpdate(filtered);
       })
       .catch((err) => {
-        console.error("Failed to fetch enriched data:", err);
+        console.error("Failed to fetch India stations from backend:", err);
         setLoading(false);
       });
 

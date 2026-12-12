@@ -16,6 +16,11 @@ async function createTable() {
         destination_lng DECIMAL(11, 8),
         total_distance VARCHAR(50),
         total_time VARCHAR(50),
+        stops_json JSON,
+        vehicle_model VARCHAR(100),
+        vehicle_range INT,
+        current_charge INT,
+        route_geometry JSON,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
         INDEX idx_user_id (user_id),
@@ -23,6 +28,23 @@ async function createTable() {
       )
     `;
     await executeQuery(query);
+    // Safe non-destructive migration for existing tables
+    const alterColumns = [
+      'ADD COLUMN stops_json JSON',
+      'ADD COLUMN vehicle_model VARCHAR(100)',
+      'ADD COLUMN vehicle_range INT',
+      'ADD COLUMN current_charge INT',
+      'ADD COLUMN route_geometry JSON'
+    ];
+    for (const colDef of alterColumns) {
+      try {
+        await executeQuery(`ALTER TABLE saved_routes ${colDef}`);
+      } catch (err) {
+        if (err.code !== 'ER_DUP_FIELDNAME') {
+          throw err;
+        }
+      }
+    }
     console.log('✅ Saved routes table created/verified');
   } catch (error) {
     console.error('Error creating saved_routes table:', error);
@@ -38,16 +60,22 @@ async function saveRoute(routeData) {
       name,
       origin,
       destination,
+      stops,
       totalDistance,
-      totalTime
+      totalTime,
+      vehicleModel,
+      vehicleRange,
+      currentCharge,
+      route
     } = routeData;
 
     const query = `
       INSERT INTO saved_routes (
         user_id, name, origin_name, origin_lat, origin_lng,
         destination_name, destination_lat, destination_lng,
-        total_distance, total_time
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        total_distance, total_time,
+        stops_json, vehicle_model, vehicle_range, current_charge, route_geometry
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     const params = [
@@ -59,8 +87,13 @@ async function saveRoute(routeData) {
       destination?.name || null,
       destination?.lat || null,
       destination?.lng || null,
-      totalDistance,
-      totalTime
+      totalDistance || null,
+      totalTime || null,
+      stops ? JSON.stringify(stops) : null,
+      vehicleModel || null,
+      vehicleRange ?? null,
+      currentCharge ?? null,
+      route ? JSON.stringify(route) : null
     ];
 
     const result = await executeQuery(query, params);

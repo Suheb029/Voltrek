@@ -36,12 +36,24 @@ export default function MapPage() {
   const location = useLocation();
   const [routePlan, setRoutePlan] = useState(null);
 
-  // Calculate stats from stations
-  const availableCount = stations.filter((s) => {
+  const [analytics, setAnalytics] = useState(null);
+
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+    fetch(`${apiBase}/stations/analytics`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.analytics) setAnalytics(d.analytics);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Calculate stats from backend analytics first, fallback to loaded stations
+  const availableCount = analytics?.liveAvailableConnectors ?? (stations.filter((s) => {
     const status = s.ocpp?.connectors[0]?.status?.status;
     return status === 'Available';
-  }).length || 0;
-  const totalCount = stations.length || 0;
+  }).length || 0);
+  const totalCount = analytics?.totalStations ?? (stations.length || 0);
 
   useEffect(() => {
     // Check if we have location data from route planning
